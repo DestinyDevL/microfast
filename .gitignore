@@ -1,1 +1,26 @@
+# Build output
 microfast-server
+server
+
+# Go
+*.exe
+*.test
+*.prof
+*.out
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Debug
+__debug_bin*
+
+# Temporary
+tmp/

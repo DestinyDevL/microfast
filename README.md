@@ -1,177 +1,184 @@
-# microfast
+<h1 align="center">⚡ microfast</h1>
 
-[![CI](https://github.com/888zxc/microfast/actions/workflows/ci.yml/badge.svg)](https://github.com/888zxc/microfast/actions)
-[![Go Report Card](https://goreportcard.com/badge/github.com/888zxc/microfast)](https://goreportcard.com/report/github.com/888zxc/microfast)
-[![license](https://img.shields.io/github/license/888zxc/microfast.svg)](./LICENSE)
+<p align="center">
+  <b>A blazing-fast, production-ready HTTP server built with Go and fasthttp.</b>
+</p>
 
-## 项目简介
-
-**microfast** 是一款为云原生和微服务架构打造的超高性能、高并发 Golang HTTP 服务器。  
-它采用 fasthttp 内核、分层模块化设计，开箱即用地集成了日志、限流、安全、中间件、优雅关停、Prometheus 监控等现代服务必备能力，极易扩展业务路由与微服务协作。  
-适用于高吞吐网关、API中间层、SaaS底座、AI服务接口等全部高并发场景。
-
----
-
-## Features
-
-- 🚀 **极致高性能**：fasthttp + 优化设计，百万级QPS不是梦
-- 🛡️ **安全默认**：panic恢复、加固HTTP头、限流防护即插即用
-- 📈 **可观测性**：Prometheus指标与健康探针，全链路易集成
-- ♻️ **优雅关停**：支持平滑升级与弹性伸缩
-- 🧩 **模块化易扩展**：中间件、API 路由、高可维护
-- 🛠️ **工程友好**：CI/测试/lint示例全配齐
+<p align="center">
+  <a href="https://github.com/888zxc/microfast/actions"><img src="https://github.com/888zxc/microfast/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://goreportcard.com/report/github.com/888zxc/microfast"><img src="https://goreportcard.com/badge/github.com/888zxc/microfast" alt="Go Report Card"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/888zxc/microfast.svg" alt="License"></a>
+  <a href="https://pkg.go.dev/github.com/888zxc/microfast"><img src="https://pkg.go.dev/badge/github.com/888zxc/microfast.svg" alt="Go Reference"></a>
+</p>
 
 ---
 
-## 目录结构
+## Why microfast?
 
-```
-microfast/
-│
-├── cmd/server/main.go           # 程序入口
-├── config/config.go             # 配置模块
-├── internal/
-│   ├── middleware/              # 标准中间件
-│   ├── handler/                 # 路由与业务入口
-│   ├── server/                  # 服务启动
-│   ├── limiter/                 # 限流实现
-│   └── logger/                  # 日志封装
-├── pkg/version/version.go       # 版本信息
-├── scripts/bench.go             # 性能压测脚本
-├── openapi.yaml                 # Swagger API文档
-├── .github/workflows/ci.yml     # CI流水线
-├── go.mod go.sum
-└── README.md
-```
+| Feature | Description |
+|---------|-------------|
+| 🚀 **High Performance** | Built on [fasthttp](https://github.com/valyala/fasthttp) — up to 10x faster than `net/http` |
+| 🔒 **Secure by Default** | Anti-panic recovery, security headers, rate limiting out of the box |
+| 📊 **Observable** | Built-in Prometheus metrics (`/metrics`) and health probe (`/healthz`) |
+| ♻️ **Graceful Shutdown** | Handles SIGINT/SIGTERM, waits for in-flight requests with timeout |
+| 🧩 **Modular Middleware** | Composable chain — add logging, CORS, auth in one line |
+| 🐳 **Cloud Native** | Tiny scratch-based Docker image, zero external dependencies at runtime |
+| ⚙️ **Zero Config** | Works out of the box with sensible defaults, fully tunable via env vars |
 
 ---
 
-## 快速开始
+## Quick Start
 
-### 依赖环境
+### Prerequisites
 
-- Go 1.20+（或更高）
-- [可选] make/curl/wrk 作为辅助
+- Go 1.22+ (tested with 1.23)
 
-### 拉取&构建
+### Install & Run
 
 ```bash
 git clone https://github.com/888zxc/microfast.git
 cd microfast
-go mod tidy
-go build -o microfast-server ./cmd/server
+make run
 ```
 
-### 启动服务器
+That's it. The server is now running on `http://localhost:8080`.
+
+### Try It
 
 ```bash
-# 默认8080端口
-./microfast-server
-
-# 可通过环境变量定制端口与限流
-SERVER_PORT=9000 LIMIT_PER_SEC=20000 ./microfast-server
-```
-
-### 关键参数说明
-
-- `SERVER_PORT`：监听端口（默认8080）
-- `LIMIT_PER_SEC`：每秒限流（默认20000）
-
----
-
-### 访问和测试API
-
-```bash
-curl http://localhost:8080/           # 首页欢迎
-curl http://localhost:8080/healthz    # 健康检查
-curl http://localhost:8080/metrics    # Prometheus指标
+curl http://localhost:8080/               # Welcome page
+curl http://localhost:8080/healthz        # Health check → "OK"
+curl http://localhost:8080/version        # Build version (JSON)
+curl "http://localhost:8080/api/echo?msg=hello"  # Echo API
+curl http://localhost:8080/metrics        # Prometheus metrics
 ```
 
 ---
 
-## Swagger & API 文档
+## Configuration
 
-详见 [openapi.yaml](./openapi.yaml)，可在 [Swagger Editor](https://editor.swagger.io/) 在线预览。
+All settings are configurable via environment variables. No config files needed:
 
-接口摘要：
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `SERVER_PORT` | `8080` | Listen port |
+| `LIMIT_PER_SEC` | `20000` | Max requests per second |
+| `READ_TIMEOUT` | `30s` | Request read timeout |
+| `WRITE_TIMEOUT` | `30s` | Response write timeout |
+| `IDLE_TIMEOUT` | `120s` | Keep-alive idle timeout |
+| `SHUTDOWN_TIMEOUT` | `30s` | Graceful shutdown deadline |
+| `MAX_CONNS_PER_IP` | `10000` | Per-IP connection limit |
+| `MAX_REQS_PER_CONN` | `1000` | Requests per connection |
 
-| Path      | Method | 说明              |
-|-----------|--------|-------------------|
-| `/`       | GET    | 服务器欢迎页      |
-| `/healthz`| GET    | 健康探针          |
-| `/metrics`| GET    | 状态指标 (Prom)   |
+Example:
 
-如需扩展API，只需在 `internal/handler/handler.go` 编写新的路由和业务代码。
+```bash
+SERVER_PORT=9000 LIMIT_PER_SEC=50000 ./microfast-server
+```
 
 ---
 
-## 性能压测
+## Project Structure
 
-### 推荐压测工具
+```
+microfast/
+├── cmd/server/main.go          # Entry point
+├── config/                     # Environment-based configuration
+├── internal/
+│   ├── handler/                # Route handlers + Prometheus metrics
+│   ├── middleware/              # Composable middleware chain
+│   ├── limiter/                # Lock-free rate limiter (atomic CAS)
+│   ├── logger/                 # Structured logging (zap)
+│   └── server/                 # Server lifecycle & graceful shutdown
+├── pkg/version/                # Build-time version injection
+├── scripts/bench.go            # Load testing tool
+├── openapi.yaml                # OpenAPI 3.0 spec
+├── Makefile                    # Build, test, lint, docker commands
+└── dockerfile                  # Multi-stage scratch image
+```
 
-**Go 内置压测脚本：**
+---
+
+## Development
+
+### Build
 
 ```bash
+make build                    # Build binary
+make build-version            # Build with version injection
+```
+
+### Test
+
+```bash
+make test                     # Run tests with race detector
+make bench                    # Run benchmarks
+make lint                     # Run golangci-lint
+```
+
+### Docker
+
+```bash
+make docker-build             # Build Docker image
+make docker-run               # Run in container
+```
+
+---
+
+## Middleware Stack
+
+The request pipeline is fully composable:
+
+```
+Request → Recovery → RequestID → Logging → RateLimit → SecureHeaders → CORS → Handler
+```
+
+Each middleware is an independent function — add, remove, or reorder freely in `internal/server/server.go`.
+
+---
+
+## Benchmarking
+
+Built-in load generator:
+
+```bash
+# Start server first, then:
 go run scripts/bench.go
-```
 
-**第三方工具示例：**
-
-```bash
-# wrk
+# Or use wrk / hey:
 wrk -t8 -c1000 -d10s http://localhost:8080/
-
-# hey
 hey -n 100000 -c 500 http://localhost:8080/healthz
 ```
 
-性能参考：i9物理机下10万QPS+，可按机器与实际需求调并发参数。
+---
+
+## API Reference
+
+See [openapi.yaml](./openapi.yaml) for the full OpenAPI 3.0 specification.  
+Preview it live at [Swagger Editor](https://editor.swagger.io/).
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/` | GET | Welcome page |
+| `/healthz` | GET | Health check (for K8s probes) |
+| `/version` | GET | Build version (JSON) |
+| `/api/echo` | GET | Echo `?msg=` back as JSON |
+| `/metrics` | GET | Prometheus metrics |
 
 ---
 
-## 持续集成（GitHub Actions）
+## Contributing
 
-本仓库集成自动 CI，支持：
+Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
 
-- 自动 Lint、Gofmt、单元测试、竞态检测、构建
-- [ci.yml](.github/workflows/ci.yml) 可根据需要拓展容器构建与发布
+## Security
 
----
-
-## 常见问题
-
-- 端口占用、权限问题：请换端口或用 sudo（谨慎！）
-- 如何扩展Router：直接在 handler/handler.go 添加新分支即可
-- Prometheus采集：在 targets 添加 `/metrics` 即可
-
----
-
-## 贡献方式
-
-欢迎提Star、Issue和PR！
-
-1. Fork & 新建分支
-2. 开发与测试
-3. 提交 PR
-
----
+To report a vulnerability, see [SECURITY.md](./SECURITY.md).
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE) © 命本如此
 
 ---
 
-## 致谢
-
-- [fasthttp](https://github.com/valyala/fasthttp)
-- [zap](https://github.com/uber-go/zap)
-- [prometheus/client_golang](https://github.com/prometheus/client_golang)
-
----
-
-如有疑问或需要企业支持，欢迎联系作者 issue！
-
----
-
-> ⭐️ 如果本项目帮助到你，欢迎 Star 与分享！
+<p align="center">⭐ Star this repo if you find it useful!</p>

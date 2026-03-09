@@ -1,0 +1,29 @@
+# Build output
+server
+microfast-server
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# GitHub
+.github/
+
+# Docs (not needed in container)
+README.md
+LICENSE
+docs/
+
+# Scripts & test artifacts (not needed in container)
+scripts/
+*_test.go

@@ -4,17 +4,17 @@ import (
 	"log"
 
 	"github.com/888zxc/microfast/config"
-	"github.com/888zxc/microfast/internal/server"
 	"github.com/888zxc/microfast/internal/limiter"
 	"github.com/888zxc/microfast/internal/logger"
+	"github.com/888zxc/microfast/internal/server"
 )
 
 func main() {
-	conf := config.LoadConfig()
 	logger.InitLogger()
+	conf := config.LoadConfig()
 	lim := limiter.NewLimiter(conf.LimitPerSec)
-	srv := server.NewServer(conf.Port, lim)
+	srv := server.NewServer(conf, lim)
 	if err := srv.Start(); err != nil {
-		log.Fatalf("Server exited with error: %v", err)
+		log.Fatalf("server exited: %v", err)
 	}
 }

@@ -1,35 +1,39 @@
 package limiter
 
 import (
-	"sync"
+	"sync/atomic"
 	"time"
 )
 
+// Limiter implements a lock-free fixed-window rate limiter using atomic CAS.
+// It allows at most limitPerSec requests per 1-second window.
 type Limiter struct {
-	mu          sync.Mutex
-	curRequests int
-	lastTick    time.Time
-	limitPerSec int
+	curRequests atomic.Int64
+	windowStart atomic.Int64 // UnixNano
+	limitPerSec int64
 }
 
+// NewLimiter returns a Limiter that permits limit requests per second.
 func NewLimiter(limit int) *Limiter {
-	return &Limiter{
-		limitPerSec: limit,
-		lastTick:    time.Now(),
-	}
+	l := &Limiter{limitPerSec: int64(limit)}
+	l.windowStart.Store(time.Now().UnixNano())
+	return l
 }
 
+// Allow reports whether one more request is permitted in the current window.
 func (l *Limiter) Allow() bool {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	now := time.Now()
-	if now.Second() != l.lastTick.Second() {
-		l.curRequests = 0
-		l.lastTick = now
+	now := time.Now().UnixNano()
+	ws := l.windowStart.Load()
+
+	if now-ws >= int64(time.Second) {
+		if l.windowStart.CompareAndSwap(ws, now) {
+			l.curRequests.Store(0)
+		}
 	}
-	if l.curRequests < l.limitPerSec {
-		l.curRequests++
+
+	if l.curRequests.Add(1) <= l.limitPerSec {
 		return true
 	}
+	l.curRequests.Add(-1)
 	return false
 }
